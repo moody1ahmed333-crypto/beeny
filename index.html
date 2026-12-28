@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ريمو | Remo - مطعم برجر عصري</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0F0F0F;
+            --bg-secondary: #1A1A1A;
+            --bg-card: #242424;
+            --bg-hover: #2D2D2D;
+            --primary: #FF6B35;
+            --primary-light: #FF8C5A;
+            --secondary: #E63946;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0A0;
+            --text-muted: #6B6B6B;
+            --border: #333333;
+            --success: #22C55E;
+            --warning: #F59E0B;
+        }
+
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .animate-fade-in { animation: fadeIn 0.6s ease-out; }
+        .animate-slide-in { animation: slideIn 0.3s ease-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white; border: none; padding: 12px 28px; border-radius: 12px;
+            font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 16px;
+            cursor: pointer; transition: all 0.3s; display: inline-flex;
+            align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4); }
+
+        .btn-secondary {
+            background: transparent; color: var(--text-primary); border: 2px solid var(--border);
+            padding: 10px 24px; border-radius: 12px; font-family: 'Cairo', sans-serif;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        .card {
+            background: var(--bg-card); border-radius: 16px; overflow: hidden;
+            transition: all 0.3s; border: 1px solid var(--border);
+        }
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+        .input-field {
+            background: var(--bg-secondary); border: 2px solid var(--border);
+            color: var(--text-primary); padding: 14px 18px; border-radius: 12px;
+            font-family: 'Cairo', sans-serif; font-size: 15px; width: 100%; transition: all 0.3s;
+        }
+        .input-field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1); }
+
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .badge-primary { background: rgba(255, 107, 53, 0.15); color: var(--primary); }
+        .badge-success { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+
+        .nav-blur { background: rgba(15, 15, 15, 0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a0f0a 50%, var(--bg-primary) 100%);
+            position: relative; overflow: hidden;
+        }
+        .hero-gradient::before {
+            content: ''; position: absolute; top: -50%; right: -20%;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .cart-sidebar {
+            position: fixed; top: 0; left: 0; width: 100%; max-width: 420px;
+            height: 100vh; background: var(--bg-secondary); z-index: 1000;
+            transform: translateX(-100%); transition: transform 0.3s ease;
+            box-shadow: 10px 0 40px rgba(0,0,0,0.5);
+        }
+        .cart-sidebar.open { transform: translateX(0); }
+        .cart-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s;
+        }
+        .cart-overlay.open { opacity: 1; visibility: visible; }
+
+        .timeline-line { position: absolute; right: 20px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+        .timeline-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg-secondary); position: relative; z-index: 2; }
+        .timeline-dot.completed { background: var(--success); }
+        .timeline-dot.pending { background: var(--text-muted); }
+
+        .admin-table th { background: var(--bg-card); padding: 14px; text-align: right; font-weight: 600; color: var(--text-secondary); }
+        .admin-table td { padding: 14px; border-bottom: 1px solid var(--border); }
+        .admin-table tr:hover td { background: var(--bg-hover); }
+
+        .toast {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card); color: white; padding: 14px 28px;
+            border-radius: 12px; border: 1px solid var(--primary);
+            z-index: 2000; transition: all 0.4s; opacity: 0;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const Icons = {
+            Home: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+            Menu: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+            ShoppingCart: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>,
+            User: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+            Plus: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+            Minus: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+            Trash: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
+            X: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+            Clock: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+            Check: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+            Flame: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>,
+            Star: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+            Package: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+            DollarSign: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+            Users: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+            ChevronRight: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
+            Search: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+            Filter: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>,
+        };
+
+        const menuItems = [
+            { id: 1, name: "برجر كلاسيك", description: "لحم أنجوس، جبنة شيدر، خس، طماطم، صوص خاص", price: 45, category: "برجر", image: "🍔", rating: 4.8, calories: 650, isSpicy: false },
+            { id: 2, name: "برجر دبل", description: "قطعتان لحم أنجوس، جبنة مزدوجة، بيكون، صوص BBQ", price: 65, category: "برجر", image: "🍔", rating: 4.9, calories: 950, isSpicy: false },
+            { id: 3, name: "برجر سبايسي", description: "لحم حار، فلفل هابانيرو، جبنة pepper jack", price: 50, category: "برجر", image: "🌶️", rating: 4.7, calories: 720, isSpicy: true },
+            { id: 4, name: "تشيكن كرسبي", description: "صدر دجاج مقرمش، مايونيز، خس، مخلل", price: 38, category: "دجاج", image: "🍗", rating: 4.6, calories: 580, isSpicy: false },
+            { id: 5, name: "أجنحة دجاج حارة", description: "6 قطع أجنحة، صوص بافالو حار، جبنة بلو", price: 35, category: "دجاج", image: "🍗", rating: 4.5, calories: 480, isSpicy: true },
+            { id: 6, name: "بطاطس مقلية", description: "بطاطس مقرمشة، صوص ثومية", price: 18, category: "إضافات", image: "🍟", rating: 4.4, calories: 320, isSpicy: false },
+            { id: 7, name: "أونيون رينجز", description: "حلقات بصل مقلية، صوص ranch", price: 22, category: "إضافات", image: "🧅", rating: 4.3, calories: 280, isSpicy: false },
+            { id: 8, name: "كولا", description: "كولا مثلجة 330ml", price: 12, category: "مشروبات", image: "🥤", rating: 4.2, calories: 140, isSpicy: false },
+        ];
+
+        const categories = ["الكل", "برجر", "دجاج", "إضافات", "مشروبات"];
+
+        const Toast = ({ message, isVisible, onClose }) => {
+            useEffect(() => {
+                if (isVisible) {
+                    const timer = setTimeout(onClose, 2500);
+                    return () => clearTimeout(timer);
+                }
+            }, [isVisible, onClose]);
+
+            return (
+                <div className={`toast ${isVisible ? 'show' : ''}`}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Icons.Check />
+                        <span>{message}</span>
+                    </div>
+                </div>
+            );
+        };
+
+        const Navbar = ({ cartCount, onCartClick, currentPage, onPageChange }) => {
+            const [isScrolled, setIsScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return (
+                <nav className="nav-blur" style={{
+                    position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
+                    padding: '16px 0', transition: 'all 0.3s'
+                }}>
+                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }} onClick={() => onPageChange('home')}>
+                            <div style={{ 
+                                width: '42px', height: '42px', 
+                                background: 'linear-gradient(135deg, #FF6B35, #E63946)', 
+                                borderRadius: '12px', display: 'flex', alignItems: 'center', 
+                                justifyContent: 'center', fontSize: '20px', fontWeight: '800' 
+                            }}>
+                                ر
+                            </div>
+                            <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)' }}>ريمو</span>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <button 
+                                onClick={() => onPageChange('home')}
+                                style={{ 
+                                    background: currentPage === 'home' ? 'rgba(255,107,53,0.15)' : 'transparent',
+                                    color: currentPage === 'home' ? 'var(--primary)' : 'var(--text-secondary)',
+                                    border: 'none', padding: '10px 18px', borderRadius: '10px',
+                                    fontFamily: 'Cairo', fontWeight: '600', cursor: 'pointer',
+                                    display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.3s'
+                                }}
+                            >
+                                <Icons.Home /> الرئيسية
+                            </button>
+                            <button 
+                                onClick={() => onPageChange('menu')}
+                                style={{ 
+                                    background: currentPage === 'menu' ? 'rgba(255,107,53,0.15)' : 'transparent',
+                                    color: currentPage === 'menu' ? 'var(--primary)' : 'var(--text-secondary)',
+                                    border: 'none', padding: '10px 18px', borderRadius: '10px',
+                                    fontFamily: 'Cairo', fontWeight: '600', cursor: 'pointer',
+                                    display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.3s'
+                                }}
+                            >
+                                <Icons.Menu /> المنيو
+                            </button>
+                            <button 
+                                onClick={() => onPageChange('track')}
+                                style={{ 
+                                    background: currentPage === 'track' ? 'rgba(255,107,53,0.15)' : 'transparent',
+                                    color: currentPage === 'track' ? 'var(--primary)' : 'var(--text-secondary)',
+                                    border: 'none', padding: '10px 18px', borderRadius: '10px',
+                                    fontFamily: 'Cairo', fontWeight: '600', cursor: 'pointer',
+                                    display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.3s'
+                                }}
+                            >
+                                <Icons.Clock /> تتبع
+                            </button>
+                            <button 
+                                onClick={() => onPageChange('admin')}
+                                style={{ 
+                                    background: currentPage === 'admin' ? 'rgba(255,107,53,0.15)' : 'transparent',
+                                    color: currentPage === 'admin' ? 'var(--primary)' : 'var(--text-secondary)',
+                                    border: 'none', padding: '10px 18px', borderRadius: '10px',
+                                    fontFamily: 'Cairo', fontWeight: '600', cursor: 'pointer',
+                                    display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.3s'
+                                }}
+                            >
+                                <Icons.User /> إدارة
+                            </button>
+                        </div>
+
+                        <button className="btn-primary" onClick={onCartClick} style={{ position: 'relative' }}>
+                            <Icons.ShoppingCart />
+                            السلة
+                            {cartCount > 0 && (
+                                <span style={{
+                                    position: 'absolute', top: '-8px', right: '-8px',
+                                    background: 'var(--secondary)', color: 'white',
+                                    width: '22px', height: '22px', borderRadius: '50%',
+                                    fontSize: '12px', fontWeight: '700', display: 'flex',
+                                    alignItems: 'center', justifyContent: 'center'
+                                }}>
+                                    {cartCount}
+                                </span>
+                            )}
+                        </button>
+                    </div>
+                </nav>
+            );
+        };
+
+        const Hero = ({ onOrderClick }) => (
+            <section className="hero-gradient" style={{ padding: '140px 24px 80px', minHeight: '90vh', display: 'flex', alignItems: 'center' }}>
+                <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '60px', alignItems: 'center' }}>
+                    <div className="animate-fade-in">
+                        <div className="badge badge-primary" style={{ marginBottom: '24px' }}>
+                            <Icons.Flame /> الأكثر مبيعاً هذا الأسبوع
+                        </div>
+                        <h1 className="hero-title" style={{ fontSize: '4rem', fontWeight: '800', lineHeight: '1.1', marginBottom: '24px' }}>
+                            برجر <span style={{ color: 'var(--primary)' }}>أنجوس</span><br/>
+                            بأسلوب <span style={{ color: 'var(--primary)' }}>عصري</span>
+                        </h1>
+                        <p style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', lineHeight: '1.8', marginBottom: '32px', maxWidth: '500px' }}>
+                            اكتشف تجربة طعام فريدة مع لحم أنجوس الطازج، خبز محمص يدوياً، وصوصاتنا السرية المميزة
+                        </p>
+                        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                            <button className="btn-primary" onClick={onOrderClick} style={{ fontSize: '18px', padding: '14px 32px' }}>
+                                اطلب الآن <Icons.ChevronRight />
+                            </button>
+                            <button className="btn-secondary" onClick={onOrderClick}>
+                                شوف المنيو
+                            </button>
+                        </div>
+                        <div style={{ display: 'flex', gap: '40px', marginTop: '48px' }}>
+                            <div>
+                                <div style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--primary)' }}>4.9</div>
+                                <div style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>تقييم العملاء</div>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--primary)' }}>15K+</div>
+                                <div style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>طلب هذا الشهر</div>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--primary)' }}>25 د</div>
+                                <div style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>متوسط وقت التوصيل</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="animate-float" style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
+                        <div style={{
+                            width: '400px', height: '400px',
+                            background: 'linear-gradient(135deg, rgba(255,107,53,0.2), rgba(230,57,70,0.2))',
+                            borderRadius: '50%', display: 'flex', alignItems: 'center',
+                            justifyContent: 'center', fontSize: '180px', position: 'relative'
+                        }}>
+                            🍔
+                            <div style={{
+                                position: 'absolute', top: '20px', right: '20px',
+                                background: 'var(--bg-card)', padding: '12px 20px',
+                                borderRadius: '16px', border: '1px solid var(--border)',
+                                fontSize: '14px', fontWeight: '600'
+                            }}>
+                                <span style={{ color: 'var(--primary)' }}>🔥</span> الأكثر طلباً
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const MenuCard = ({ item, onAdd }) => (
+            <div className="card animate-fade-in" style={{ cursor: 'pointer' }}>
+                <div style={{ height: '200px', background: 'linear-gradient(135deg, #2a1f1a, #1a1512)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '80px', position: 'relative' }}>
+                    {item.image}
+                    {item.isSpicy && (
+                        <div style={{
+                            position: 'absolute', top: '12px', right: '12px',
+                            background: 'rgba(230,57,70,0.9)', color: 'white',
+                            padding: '6px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: '700'
+                        }}>
+                            🌶️ حار
+                        </div>
+                    )}
+                    <div style={{
+                        position: 'absolute', bottom: '12px', left: '12px',
+                        background: 'rgba(15,15,15,0.9)', padding: '6px 12px',
+                        borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '4px',
+                        fontSize: '13px', fontWeight: '600'
+                    }}>
+                        <Icons.Star /> {item.rating}
+                    </div>
+                </div>
+                <div style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '8px' }}>
+                        <h3 style={{ fontSize: '18px', fontWeight: '700' }}>{item.name}</h3>
+                        <span style={{ color: 'var(--primary)', fontWeight: '800', fontSize: '20px' }}>{item.price} ر.س</span>
+                    </div>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '1.6', marginBottom: '16px', minHeight: '44px' }}>
+                        {item.description}
+                    </p>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}>{item.calories} سعرة</span>
+                        <button className="btn-primary" onClick={() => onAdd(item)} style={{ padding: '8px 20px', fontSize: '14px' }}>
+                            <Icons.Plus /> أضف للسلة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const MenuPage = ({ onAddToCart }) => {
+            const [activeCategory, setActiveCategory] = useState("الكل");
+            const [searchQuery, setSearchQuery] = useState("");
+
+            const filteredItems = menuItems.filter(item => {
+                const matchesCategory = activeCategory === "الكل" || item.category === activeCategory;
+                const matchesSearch = item.name.includes(searchQuery) || item.description.includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            return (
+                <div style={{ padding: '100px 24px 60px', maxWidth: '1200px', margin: '0 auto' }}>
+                    <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+                        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '12px' }}>منيو ريمو</h1>
+                        <p style={{ color: 'var(--text-secondary)' }}>اختر من تشكيلتنا المميزة من البرجر والدجاج الطازج</p>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '16px', marginBottom: '32px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <div style={{ position: 'relative', flex: '1', minWidth: '250px' }}>
+                            <input 
+                                type="text" 
+                                className="input-field" 
+                                placeholder="ابحث في المنيو..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                style={{ paddingRight: '44px' }}
+                            />
+                            <div style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>
+                                <Icons.Search />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', marginBottom: '40px', overflowX: 'auto', paddingBottom: '8px' }}>
+                        {categories.map(cat => (
+                            <button
+                                key={cat}
+                                onClick={() => setActiveCategory(cat)}
+                                style={{
+                                    padding: '10px 24px', borderRadius: '30px', border: 'none',
+                                    fontFamily: 'Cairo', fontWeight: '600', cursor: 'pointer',
+                                    whiteSpace: 'nowrap', transition: 'all 0.3s',
+                                    background: activeCategory === cat ? 'var(--primary)' : 'var(--bg-card)',
+                                    color: activeCategory === cat ? 'white' : 'var(--text-secondary)',
+                                }}
+                            >
+                                {cat}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
+                        {filteredItems.map(item => (
+                            <MenuCard key={item.id} item={item} onAdd={onAddToCart} />
+                        ))}
+                    </div>
+
+                    {filteredItems.length === 0 && (
+                        <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
+                            <div style={{ fontSize: '60px', marginBottom: '16px' }}>🔍</div>
+                            <p>لا توجد نتائج مطابقة للبحث</p>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const CartSidebar = ({ isOpen, onClose, cart, onUpdateQuantity, onRemove, onCheckout }) => {
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const deliveryFee = total > 100 ? 0 : 15;
+
+            return (
+                <>
+                    <div className={`cart-overlay ${isOpen ? 'open' : ''}`} onClick={onClose} />
+                    <div className={`cart-sidebar ${isOpen ? 'open' : ''}`} style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div style={{ padding: '24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h2 style={{ fontSize: '1.5rem', fontWeight: '700' }}>سلة المشتريات</h2>
+                            <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                                <Icons.X />
+                            </button>
+                        </div>
+
+                        <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
+                            {cart.length === 0 ? (
+                                <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                                    <div style={{ fontSize: '60px', marginBottom: '16px' }}>🛒</div>
+                                    <p>السلة فارغة</p>
+                                    <button className="btn-secondary" onClick={onClose} style={{ marginTop: '16px' }}>
+                                        تصفح المنيو
+                                    </button>
+                                </div>
+                            ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                    {cart.map(item => (
+                                        <div key={item.id} style={{
+                                            background: 'var(--bg-card)', borderRadius: '12px',
+                                            padding: '16px', border: '1px solid var(--border)'
+                                        }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px' }}>
+                                                <div>
+                                                    <h4 style={{ fontWeight: '700', marginBottom: '4px' }}>{item.name}</h4>
+                                                    <p style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{item.price} ر.س / قطعة</p>
+                                                </div>
+                                                <button 
+                                                    onClick={() => onRemove(item.id)}
+                                                    style={{ background: 'none', border: 'none', color: 'var(--secondary)', cursor: 'pointer' }}
+                                                >
+                                                    <Icons.Trash />
+                                                </button>
+                                            </div>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--bg-secondary)', borderRadius: '8px', padding: '4px' }}>
+                                                    <button 
+                                                        onClick={() => onUpdateQuantity(item.id, -1)}
+                                                        style={{ 
+                                                            width: '32px', height: '32px', borderRadius: '6px',
+                                                            border: 'none', background: 'var(--bg-card)', color: 'var(--text-primary)',
+                                                            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                                        }}
+                                                    >
+                                                        <Icons.Minus />
+                                                    </button>
+                                                    <span style={{ fontWeight: '700', minWidth: '24px', textAlign: 'center' }}>{item.quantity}</span>
+                                                    <button 
+                                                        onClick={() => onUpdateQuantity(item.id, 1)}
+                                                        style={{ 
+                                                            width: '32px', height: '32px', borderRadius: '6px',
+                                                            border: 'none', background: 'var(--primary)', color: 'white',
+                                                            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                                        }}
+                                                    >
+                                                        <Icons.Plus />
+                                                    </button>
+                                                </div>
+                                                <span style={{ fontWeight: '700', color: 'var(--primary)' }}>{item.price * item.quantity} ر.س</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {cart.length > 0 && (
+                            <div style={{ padding: '24px', borderTop: '1px solid var(--border)', background: 'var(--bg-card)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', color: 'var(--text-secondary)' }}>
+                                    <span>المجموع</span>
+                                    <span>{total} ر.س</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', color: 'var(--text-secondary)' }}>
+                                    <span>رسوم التوصيل</span>
+                                    <span style={{ color: deliveryFee === 0 ? 'var(--success)' : 'inherit' }}>
+                                        {deliveryFee === 0 ? 'مجاني 🎉' : `${deliveryFee} ر.س`}
+                                    </span>
+                                </div>
+                                <div style={{ 
+                                    display: 'flex', justifyContent: 'space-between', 
+                                    marginTop: '12px', paddingTop: '12px',
+                                    borderTop: '1px solid var(--border)', fontSize: '1.2rem', fontWeight: '800' 
+                                }}>
+                                    <span>الإجمالي</span>
+                                    <span style={{ color: 'var(--primary)' }}>{total + deliveryFee} ر.س</span>
+                                </div>
+                                <button className="btn-primary" onClick={onCheckout} style={{ width: '100%', marginTop: '16px', justifyContent: 'center' }}>
+                                    إتمام الطلب
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </>
+            );
+        };
+
+        const TrackPage = () => {
+            const steps = [
+                { label: 'تم استلام الطلب', time: '14:30', icon: '📋', completed: true },
+                { label: 'قيد التحضير', time: '14:35', icon: '👨‍🍳', completed: true },
+                { label: 'جاهز للتوصيل', time: '14:50', icon: '✅', completed: true },
+                { label: 'في الطريق', time: '15:00', icon: '🛵', completed: false },
+                { label: 'تم التسليم', time: '--:--', icon: '🎉', completed: false },
+            ];
+
+            return (
+                <div style={{ padding: '100px 24px 60px', maxWidth: '800px', margin: '0 auto' }}>
+                    <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+                        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '12px' }}>تتبع طلبك</h1>
+                        <p style={{ color: 'var(--text-secondary)' }}>رقم الطلب: <span style={{ color: 'var(--primary)', fontWeight: '700' }}>#REM-2024-001</span></p>
+                    </div>
+
+                    <div className="card" style={{ padding: '40px', marginBottom: '32px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
+                            <div style={{ 
+                                width: '60px', height: '60px', borderRadius: '16px',
+                                background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                fontSize: '28px'
+                            }}>
+                                🛵
+                            </div>
+                            <div>
+                                <h3 style={{ fontWeight: '700', marginBottom: '4px' }}>محمد - مندوب التوصيل</h3>
+                                <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>الوصول المتوقع: 15 دقيقة</p>
+                            </div>
+                            <button className="btn-secondary" style={{ marginRight: 'auto' }}>
+                                📞 اتصال
+                            </button>
+                        </div>
+
+                        <div style={{ position: 'relative', paddingRight: '40px' }}>
+                            <div className="timeline-line" />
+                            {steps.map((step, index) => (
+                                <div key={index} style={{ 
+                                    display: 'flex', alignItems: 'center', gap: '20px',
+                                    marginBottom: index < steps.length - 1 ? '32px' : '0',
+                                    opacity: step.completed ? 1 : 0.5
+                                }}>
+                                    <div className={`timeline-dot ${step.completed ? 'completed' : 'pending'}`} style={{
+                                        background: step.completed ? 'var(--success)' : 'var(--text-muted)'
+                                    }} />
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <span style={{ fontWeight: '700', fontSize: '16px' }}>{step.label}</span>
+                                            <span style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{step.time}</span>
+                                        </div>
+                                        {index === 2 && step.completed && (
+                                            <p style={{ color: 'var(--primary)', fontSize: '13px', marginTop: '4px' }}>
+                                                طلبك جاهز! المندوب في الطريق إليك
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="card" style={{ padding: '24px' }}>
+                        <h3 style={{ fontWeight: '700', marginBottom: '16px' }}>تفاصيل الطلب</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                                <span>برجر دبل × 2</span>
+                                <span>130 ر.س</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                                <span>بطاطس مقلية × 1</span>
+                                <span>18 ر.س</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                                <span>كولا × 2</span>
+                                <span>24 ر.س</span>
+                            </div>
+                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', fontWeight: '700' }}>
+                                <span>الإجمالي</span>
+                                <span style={{ color: 'var(--primary)' }}>172 ر.س</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const AdminPage = () => {
+            const [activeTab, setActiveTab] = useState('dashboard');
+
+            const stats = [
+                { label: 'إجمالي الطلبات اليوم', value: '48', icon: <Icons.Package />, change: '+12%', color: 'var(--primary)' },
+                { label: 'الإيرادات', value: '2,450 ر.س', icon: <Icons.DollarSign />, change: '+8%', color: 'var(--success)' },
+                { label: 'عملاء جدد', value: '15', icon: <Icons.Users />, change: '+5%', color: 'var(--warning)' },
+                { label: 'متوسط التقييم', value: '4.8', icon: <Icons.Star />, change: '+0.2', color: 'var(--primary)' },
+            ];
+
+            const orders = [
+                { id: '#REM-001', customer: 'أحمد محمد', items: 'برجر دبل ×2، بطاطس ×1', total: 148, status: 'جديد', time: '14:30' },
+                { id: '#REM-002', customer: 'سارة علي', items: 'تشيكن كرسبي ×1، كولا ×2', total: 62, status: 'قيد التحضير', time: '14:25' },
+                { id: '#REM-003', customer: 'خالد عبدالله', items: 'برجر سبايسي ×3', total: 150, status: 'جاهز', time: '14:15' },
+                { id: '#REM-004', customer: 'نورة سعد', items: 'برجر كلاسيك ×1، أونيون رينجز ×1', total: 67, status: 'في الطريق', time: '14:10' },
+                { id: '#REM-005', customer: 'فهد أحمد', items: 'دجاج حار ×2، بطاطس ×2', total: 106, status: 'تم التسليم', time: '13:45' },
+            ];
+
+            const getStatusBadge = (status) => {
+                const styles = {
+                    'جديد': { bg: 'rgba(255,107,53,0.15)', color: 'var(--primary)' },
+                    'قيد التحضير': { bg: 'rgba(245,158,11,0.15)', color: 'var(--warning)' },
+                    'جاهز': { bg: 'rgba(34,197,94,0.15)', color: 'var(--success)' },
+                    'في الطريق': { bg: 'rgba(59,130,246,0.15)', color: '#3B82F6' },
+                    'تم التسليم': { bg: 'rgba(107,107,107,0.15)', color: 'var(--text-muted)' },
+                };
+                const style = styles[status] || styles['جديد'];
+                return (
+                    <span style={{ 
+                        background: style.bg, color: style.color,
+                        padding: '6px 14px', borderRadius: '20px',
+                        fontSize: '13px', fontWeight: '600'
+                    }}>
+                        {status}
+                    </span>
+                );
+            };
+
+            return (
+                <div style={{ padding: '100px 24px 60px', maxWidth: '1200px', margin: '0 auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
+                        <div>
+                            <h1 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '8px' }}>لوحة الإدارة</h1>
+                            <p style={{ color: 'var(--text-secondary)' }}>نظرة عامة على أداء المطعم</p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            {['dashboard', 'orders', 'menu'].map(tab => (
+                                <button
+                                    key={tab}
+                                    onClick={() => setActiveTab(tab)}
+                                    style={{
+                                        padding: '10px 20px', borderRadius: '10px', border: 'none',
+                                        fontFamily: 'Cairo', fontWeight: '600', cursor: 'pointer',
+                                        background: activeTab === tab ? 'var(--primary)' : 'var(--bg-card)',
+                                        color: activeTab === tab ? 'white' : 'var(--text-secondary)',
+                                        transition: 'all 0.3s'
+                                    }}
+                                >
+                                    {tab === 'dashboard' && '📊'}
+                                    {tab === 'orders' && '📋'}
+                                    {tab === 'menu' && '🍔'}
+                                    {' '}
+                                    {tab === 'dashboard' && 'الرئيسية'}
+                                    {tab === 'orders' && 'الطلبات'}
+                                    {tab === 'menu' && 'المنيو'}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {activeTab === 'dashboard' && (
+                        <>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px', marginBottom: '32px' }}>
+                                {stats.map((stat, index) => (
+                                    <div key={index} className="card" style={{ padding: '24px' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '16px' }}>
+                                            <div style={{ 
+                                                width: '48px', height: '48px', borderRadius: '12px',
+                                                background: `${stat.color}15`, color: stat.color,
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                            }}>
+                                                {stat.icon}
+                                            </div>
+                                            <span style={{ 
+                                                color: stat.change.startsWith('+') ? 'var(--success)' : 'var(--secondary)',
+                                                fontSize: '14px', fontWeight: '600'
+                                            }}>
+                                                {stat.change}
+                                            </span>
+                                        </div>
+                                        <div style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '4px' }}>{stat.value}</div>
+                                        <div style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{stat.label}</div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="card" style={{ padding: '24px' }}>
+                                <h3 style={{ fontWeight: '700', marginBottom: '20px' }}>أحدث الطلبات</h3>
+                                <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                                    <thead>
+                                        <tr>
+                                            <th>رقم الطلب</th>
+                                            <th>العميل</th>
+                                            <th>العناصر</th>
+                                            <th>المجموع</th>
+                                            <th>الحالة</th>
+                                            <th>الوقت</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {orders.slice(0, 5).map(order => (
+                                            <tr key={order.id}>
+                                                <td style={{ fontWeight: '600', color: 'var(--primary)' }}>{order.id}</td>
+                                                <td>{order.customer}</td>
+                                                <td style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{order.items}</td>
+                                                <td style={{ fontWeight: '700' }}>{order.total} ر.س</td>
+                                                <td>{getStatusBadge(order.status)}</td>
+                                                <td style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{order.time}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
+                    )}
+
+                    {activeTab === 'orders' && (
+                        <div className="card" style={{ padding: '24px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                <h3 style={{ fontWeight: '700' }}>جميع الطلبات</h3>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button className="btn-secondary" style={{ fontSize: '14px', padding: '8px 16px' }}>
+                                        <Icons.Filter /> فلترة
+                                    </button>
+                                    <button className="btn-primary" style={{ fontSize: '14px', padding: '8px 16px' }}>
+                                        <Icons.Plus /> طلب جديد
+                                    </button>
+                                </div>
+                            </div>
+                            <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                                <thead>
+                                    <tr>
+                                        <th>رقم الطلب</th>
+                                        <th>العميل</th>
+                                        <th>العناصر</th>
+                                        <th>المجموع</th>
+                                        <th>الحالة</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {orders.map(order => (
+                                        <tr key={order.id}>
+                                            <td style={{ fontWeight: '600', color: 'var(--primary)' }}>{order.id}</td>
+                                            <td>{order.customer}</td>
+                                            <td style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{order.items}</td>
+                                            <td style={{ fontWeight: '700' }}>{order.total} ر.س</td>
+                                            <td>{getStatusBadge(order.status)}</td>
+                                            <td>
+                                                <button style={{ 
+                                                    background: 'var(--bg-hover)', border: 'none',
+                                                    padding: '8px 16px', borderRadius: '8px',
+                                                    color: 'var(--text-primary)', cursor: 'pointer',
+                                                    fontFamily: 'Cairo', fontSize: '13px'
+                                                }}>
+                                                    تفاصيل
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {activeTab === 'menu' && (
+                        <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                <h3 style={{ fontWeight: '700' }}>إدارة المنيو</h3>
+                                <button className="btn-primary">
+                                    <Icons.Plus /> إضافة صنف جديد
+                                </button>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+                                {menuItems.map(item => (
+                                    <div key={item.id} className="card" style={{ padding: '20px' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px' }}>
+                                            <div style={{ fontSize: '48px' }}>{item.image}</div>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button style={{ background: 'var(--bg-hover)', border: 'none', padding: '8px', borderRadius: '8px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
+                                                    ✏️
+                                                </button>
+                                                <button style={{ background: 'rgba(230,57,70,0.1)', border: 'none', padding: '8px', borderRadius: '8px', cursor: 'pointer', color: 'var(--secondary)' }}>
+                                                    🗑️
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <h4 style={{ fontWeight: '700', marginBottom: '4px' }}>{item.name}</h4>
+                                        <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '12px' }}>{item.description}</p>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <span style={{ color: 'var(--primary)', fontWeight: '800', fontSize: '18px' }}>{item.price} ر.س</span>
+                                            <span className="badge badge-primary">{item.category}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const Footer = () => (
+            <footer style={{ background: 'var(--bg-secondary)', borderTop: '1px solid var(--border)', padding: '60px 24px 30px', marginTop: '80px' }}>
+                <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '40px' }}>
+                    <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                            <div style={{ 
+                                width: '40px', height: '40px', 
+                                background: 'linear-gradient(135deg, #FF6B35, #E63946)', 
+                                borderRadius: '10px', display: 'flex', alignItems: 'center', 
+                                justifyContent: 'center', fontSize: '18px', fontWeight: '800' 
+                            }}>
+                                ر
+                            </div>
+                            <span style={{ fontSize: '22px', fontWeight: '800' }}>ريمو</span>
+                        </div>
+                        <p style={{ color: 'var(--text-secondary)', lineHeight: '1.8', fontSize: '14px' }}>
+                            وجبتك المفضلة في طريقها إليك! نوصل لك ألذ البرجر والدجاج الطازج بأسرع وقت.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 style={{ fontWeight: '700', marginBottom: '16px' }}>روابط سريعة</h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            <a href="#" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '14px' }}>المنيو</a>
+                            <a href="#" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '14px' }}>تتبع الطلب</a>
+                            <a href="#" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '14px' }}>العروض</a>
+                            <a href="#" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '14px' }}>تواصل معنا</a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style={{ fontWeight: '700', marginBottom: '16px' }}>تواصل معنا</h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', color: 'var(--text-secondary)', fontSize: '14px' }}>
+                            <p>📍 الرياض، المملكة العربية السعودية</p>
+                            <p>📞 9200xxxxx</p>
+                            <p>📧 hello@remo.com</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style={{ fontWeight: '700', marginBottom: '16px' }}>ساعات العمل</h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', color: 'var(--text-secondary)', fontSize: '14px' }}>
+                            <p>الأحد - الخميس: 10 ص - 12 ص</p>
+                            <p>الجمعة - السبت: 12 ظ - 2 ص</p>
+                        </div>
+                    </div>
+                </div>
+                <div style={{ maxWidth: '1200px', margin: '40px auto 0', paddingTop: '24px', borderTop: '1px solid var(--border)', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
+                    © 2024 ريمو. جميع الحقوق محفوظة.
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [cart, setCart] = useState([]);
+            const [isCartOpen, setIsCartOpen] = useState(false);
+            const [toast, setToast] = useState({ message: '', isVisible: false });
+
+            const showToast = (message) => {
+                setToast({ message, isVisible: true });
+                setTimeout(() => setToast({ message: '', isVisible: false }), 2500);
+            };
+
+            const addToCart = (item) => {
+                setCart(prev => {
+                    const existing = prev.find(i => i.id === item.id);
+                    if (existing) {
+                        showToast(`تم تحديث كمية ${item.name}`);
+                        return prev.map(i => i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i);
+                    }
+                    showToast(`تم إضافة ${item.name} للسلة`);
+                    return [...prev, { ...item, quantity: 1 }];
+                });
+                setIsCartOpen(true);
+            };
+
+            const updateQuantity = (id, delta) => {
+                setCart(prev => prev.map(item => {
+                    if (item.id === id) {
+                        const newQty = Math.max(1, item.quantity + delta);
+                        return { ...item, quantity: newQty };
+                    }
+                    return item;
+                }));
+            };
+
+            const removeFromCart = (id) => {
+                setCart(prev => prev.filter(item => item.id !== id));
+                showToast('تم حذف العنصر من السلة');
+            };
+
+            const handleCheckout = () => {
+                showToast('تم إرسال طلبك بنجاح! 🎉');
+                setCart([]);
+                setIsCartOpen(false);
+                setCurrentPage('track');
+            };
+
+            const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            return (
+                <div>
+                    <Navbar 
+                        cartCount={cartCount} 
+                        onCartClick={() => setIsCartOpen(true)}
+                        currentPage={currentPage}
+                        onPageChange={setCurrentPage}
+                    />
+
+                    <CartSidebar 
+                        isOpen={isCartOpen} 
+                        onClose={() => setIsCartOpen(false)}
+                        cart={cart}
+                        onUpdateQuantity={updateQuantity}
+                        onRemove={removeFromCart}
+                        onCheckout={handleCheckout}
+                    />
+
+                    <main>
+                        {currentPage === 'home' && (
+                            <>
+                                <Hero onOrderClick={() => setCurrentPage('menu')} />
+                                <div style={{ padding: '60px 24px', maxWidth: '1200px', margin: '0 auto' }}>
+                                    <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+                                        <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '12px' }}>الأكثر طلباً</h2>
+                                        <p style={{ color: 'var(--text-secondary)' }}>اكتشف الأصناف اللي العملاء بيحبوها</p>
+                                    </div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
+                                        {menuItems.slice(0, 4).map(item => (
+                                            <MenuCard key={item.id} item={item} onAdd={addToCart} />
+                                        ))}
+                                    </div>
+                                    <div style={{ textAlign: 'center', marginTop: '40px' }}>
+                                        <button className="btn-secondary" onClick={() => setCurrentPage('menu')}>
+                                            شوف كل المنيو <Icons.ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+
+                        {currentPage === 'menu' && <MenuPage onAddToCart={addToCart} />}
+                        {currentPage === 'track' && <TrackPage />}
+                        {currentPage === 'admin' && <AdminPage />}
+                    </main>
+
+                    <Footer />
+                    <Toast message={toast.message} isVisible={toast.isVisible} onClose={() => setToast({ ...toast, isVisible: false })} />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

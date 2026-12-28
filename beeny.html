@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بيني وبينك</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#3c0803;color:#fffaf0;font:17px/1.6 Tajawal,sans-serif}
+main,section{display:flex;flex-direction:column;gap:10px}
+main{max-width:460px;margin:auto;height:100dvh;padding:14px}
+section{flex:1;min-height:0}
+[hidden]{display:none!important}
+h1{font:400 44px Lalezar,sans-serif;text-align:center;margin:30px 0 0}
+input,button{font:700 17px Tajawal,sans-serif;border-radius:14px;padding:11px;border:2px solid #f5b50f}
+input{background:transparent;color:inherit;min-width:0;flex:1}
+button{background:#f5b50f;color:#2a0602}
+.card{background:#fffaf0;color:#2a0602;border-radius:22px;padding:16px;text-align:center}
+#q{font:400 25px/1.6 Lalezar,sans-serif}
+#chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.m{background:#5c160d;border-radius:16px;padding:8px 12px;max-width:85%;align-self:flex-end;overflow-wrap:anywhere}
+.me{background:#f5b50f;color:#2a0602;align-self:flex-start}
+audio{width:220px;display:block}
+.row{display:flex;gap:8px}
+body{background:radial-gradient(circle at 50% 0,#c4003f,#5a0028 45%,#160008) fixed}
+input{flex:none;border-color:#ff5c8a}.row input{flex:1}
+button{background:linear-gradient(135deg,#ff1e56,#ff7a18);color:#fff;border-color:#ff5c8a}
+.card{background:linear-gradient(145deg,#ff1e56,#9b0050);color:#fff;box-shadow:0 0 24px #ff1e5688}
+.m{background:#4a0a28}.me{background:linear-gradient(135deg,#ff1e56,#ff7a18);color:#fff}
+.sig{text-align:center;color:#ffd166;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<section id="setup">
+<h1>بيني وبينك</h1>
+<p>أسئلة وكلام وصوت، لاتنين بس.</p>
+<input id="name" placeholder="اسمك" maxlength="20">
+<input id="url" value="https://beeny-w-beenak-default-rtdb.europe-west1.firebasedatabase.app" hidden>
+<button id="go">ابدأوا</button>
+<p id="err"></p>
+</section>
+<section id="game" hidden>
+<div class="card"><small id="n"></small><div id="q"></div></div>
+<div class="row"><button id="next">السؤال اللي بعده</button><button id="new">لعبة جديدة</button><button id="share">انسخ لينك الغرفة</button></div>
+<small id="wait"></small>
+<div id="chat"></div>
+<div class="row"><input id="text" placeholder="اكتب..."><button id="send">ابعت</button><button id="mic">سجّل</button></div>
+</section>
+<div class="sig">صنع بواسطة الخديوي 👑</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const Q=`أنهي لحظة بينا بتعيدها في دماغك قبل ما تنام؟
+إيه اللي لبسته مرة وخلاك مش قادر تشيل عينك؟
+لو أنا في حضنك دلوقتي، إيدك هتكون فين؟
+إيه أكتر حاجة بتثيرك في طريقة كلامي؟
+بتحب دلعي ولا جرأتي أكتر؟ واحكي موقف.
+إيه اللي نفسك أعمله أول ما ترجع البيت؟
+فين أحلى مكان اتباست فيه أو نفسك تتباس فيه؟
+احكي حلم جه لك عني وصحيت مكسوف منه.
+إيه أول حاجة بتضعف قدامها فيّا؟
+لو معاك ساعة واحدة معايا، هتضيعها في إيه؟
+إيه الحركة اللي لو عملتها تعرف إني عايزك؟
+نفسك الليلة تبقى رومانسية ولا مجنونة؟
+إيه أكتر حاجة وحشاك في ريحتي وقربي؟
+لو هتحط قاعدة واحدة لليلتنا، تبقى إيه؟
+بتحب أتقل عليك شوية ولا أبقى سهل؟
+إيه الغيرة اللي بتعجبك مني؟
+قول لي حاجة جريئة أول مرة تقولها.
+إيه المفاجأة اللي نفسك أعملها لك في أوضتنا؟
+مين فينا بيضعف الأول؟ وبإيه؟
+إيه اللي نفسك نكرره من شهر العسل أو تتمناه فيه؟
+بتحب الصبح بتاعنا يبدأ إزاي؟
+أنهي أغنية تخليك عايز ترقص معايا لوحدنا؟
+لو هكتب على ضهرك كلمة بصباعي، تحب تبقى إيه؟
+إيه اللي بيخليك تنسى الدنيا وإنت معايا؟
+إيه أكتر وقت حسيت فيه إني عايزك أوي؟
+لو طلبت منك طلب جريء دلوقتي، هتوافق على إيه من غير تفكير؟
+إيه اللي نفسك أبطل أتكسف منه؟
+اوصف شكلي اللي بيطير عقلك.
+ابعت فويس تغازلني كأنك أول مرة تشوفني.
+إيه أحلى حاجة ممكن أقولها لك قبل النوم؟
+لو زعلانين، إيه أسرع طريقة أصالحك بيها لوحدنا؟
+بتتخيل أول ليلة بعد البعد ده إزاي؟
+إيه حاجة في قربنا نفسك ناخد وقتنا فيها أكتر؟
+إيه الوعد اللي تحب تاخده مني الليلة؟
+إيه اللي مكسوف تسألني عنه؟ اسأل دلوقتي.
+إيه أكتر حاجة بتحبها في حياتنا كزوجين؟`.split("\n");
+const $=id=>document.getElementById(id),h=new URLSearchParams(location.hash.slice(1));
+let ref,g,msgs=[],rec,me,name;
+try{me=localStorage.me||(localStorage.me=Math.random().toString(36).slice(2));$("name").value=localStorage.nm||""}catch(e){me=Math.random().toString(36).slice(2)}
+if(h.get("d"))$("url").value=h.get("d");
+const seed=()=>1+Math.floor(Math.random()*1e9);
+function order(k){const a=Q.map((_,x)=>x);let v=k%2147483646+1;for(let x=a.length-1;x>0;x--){v=v*48271%2147483647;const j=v%(x+1);[a[x],a[j]]=[a[j],a[x]]}return a}
+const cur=()=>Q[order(g.s)[g.i%Q.length]];
+function update(){if(!g)return;$("q").textContent=cur();$("n").textContent=`سؤال ${g.i+1}`;
+const who=new Set(msgs.filter(m=>m.k==g.s&&m.p==g.i).map(m=>m.u));
+$("next").disabled=who.size<2;$("next").style.opacity=who.size<2?.4:1;
+$("wait").textContent=who.size>=2?"الاتنين جاوبوا ✅":who.has(me)?"مستنيين إجابة الطرف التاني":"لسه ما جاوبتش"}
+$("go").onclick=()=>{
+name=$("name").value.trim();const d=$("url").value.trim().replace(/\/+$/,"");
+if(!name){$("err").textContent="اكتب اسمك الأول.";return}
+const r=h.get("r")||Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(36)).join("");
+location.hash=new URLSearchParams({r,d});
+try{localStorage.nm=name}catch(e){}
+firebase.initializeApp({databaseURL:d});ref=firebase.database().ref("rooms/"+r);
+ref.child("g").on("value",v=>{g=v.val();if(g)update();else ref.child("g").transaction(x=>x||{s:seed(),i:0})},fail);
+ref.child("m").limitToLast(100).on("child_added",v=>{const m=v.val();msgs.push(m);add(m);update()},fail);
+$("setup").hidden=true;$("game").hidden=false};
+function fail(){alert("في مشكلة في الاتصال بقاعدة البيانات.")}
+function add(m){const b=document.createElement("div");b.className="m"+(m.u==me?" me":"");
+if(m.qt){const t=document.createElement("small");t.style.display="block";t.textContent=`على سؤال ${m.p+1}: ${m.qt}`;b.append(t)}
+const w=document.createElement("b");w.textContent=m.n+": ";b.append(w);
+if(m.a&&m.a.startsWith("data:audio")){const a=document.createElement("audio");a.controls=true;a.src=m.a;b.append(a)}else b.append(m.t||"");
+$("chat").append(b);$("chat").scrollTop=1e9}
+const tag=()=>({k:g.s,p:g.i,qt:cur()});
+const push=o=>ref.child("m").push({u:me,n:name,...o}).catch(fail);
+$("next").onclick=()=>{const at=g.i,k=g.s;ref.child("g").transaction(x=>x&&x.i===at&&x.s===k?{s:k,i:at+1}:x)};
+$("new").onclick=()=>ref.child("g").set({s:seed(),i:0}).catch(fail);
+$("send").onclick=()=>{const t=$("text").value.trim();if(t&&g){push({t,...tag()});$("text").value=""}};
+$("text").onkeydown=e=>{if(e.key=="Enter")$("send").click()};
+$("share").onclick=()=>navigator.clipboard.writeText(location.href).then(()=>$("share").textContent="اتنسخ");
+$("mic").onclick=async()=>{
+if(rec){rec.stop();return}
+if(!g)return;
+try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),c=[],q=tag();
+rec=new MediaRecorder(st,{audioBitsPerSecond:32000});
+rec.ondataavailable=e=>c.push(e.data);
+const t=setTimeout(()=>rec&&rec.stop(),60000);
+rec.onstop=()=>{clearTimeout(t);st.getTracks().forEach(x=>x.stop());const f=new FileReader();f.onload=()=>push({a:f.result,...q});f.readAsDataURL(new Blob(c,{type:rec.mimeType}));rec=null;$("mic").textContent="سجّل"};
+rec.start();$("mic").textContent="وقّف وابعت"}catch(e){rec=null;alert("اسمحوا للمتصفح يستخدم المايك.")}};
+</script>
+</body>
+</html>
